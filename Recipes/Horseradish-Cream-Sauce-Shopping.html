@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping List - 5-Minute Horseradish Cream Sauce</title>
+  <style>
+    :root { --primary:#2B547E; --secondary:#2c3e50; --light:#ecf0f1; --dark:#34495e; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.6; color:var(--dark); background:#f5f6fa; padding:20px; max-width:900px; margin:0 auto; }
+    .actions { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+    .back-btn, .print-btn { display:inline-flex; align-items:center; justify-content:center; background:var(--primary); color:#fff; padding:10px 20px; border-radius:6px; text-decoration:none; font-weight:600; border:none; cursor:pointer; font:inherit; }
+    .print-btn[disabled] { opacity:.7; cursor:wait; }
+    .shopping-card { background:#fff; border-radius:10px; padding:40px; box-shadow:0 4px 6px rgba(0,0,0,.1); }
+    h1 { color:var(--secondary); margin-bottom:10px; }
+    .print-status { margin:0 0 20px; min-height:24px; color:var(--secondary); font-weight:600; }
+    .print-status.error { color:#b42318; }
+    .print-status.success { color:#17663a; }
+    .section { margin:25px 0; }
+    .section h2 { color:var(--primary); border-bottom:2px solid var(--primary); padding-bottom:10px; margin-bottom:15px; }
+    .section ul { list-style:none; padding:0; }
+    .section li { padding:10px 0; border-bottom:1px solid #eee; display:flex; align-items:center; }
+    .section li:before { content:"☐"; margin-right:10px; font-size:18px; color:var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="actions">
+    <a href="Horseradish-Cream-Sauce.html" class="back-btn">← Back to Recipe</a>
+    <button type="button" class="print-btn" id="print-button">Print</button>
+  </div>
+
+  <p id="print-status" class="print-status" aria-live="polite"></p>
+
+  <div class="shopping-card">
+    <h1>Shopping List</h1>
+    <p style="color:#7f8c8d; margin-bottom:30px;">5-Minute Horseradish Cream Sauce</p>
+
+    <div class="section">
+      <h2>🛒 Must Have</h2>
+      <ul>
+            <li>1 cup sour cream</li>
+            <li>¼ cup mayonnaise</li>
+            <li>3 tbsp prepared horseradish, drained before measuring</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>🧄 Aromatics – Check Fridge</h2>
+      <ul>
+            <li>1 lemon (for 1 tsp juice)</li>
+            <li>1 tbsp finely chopped fresh chives</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>❓ Optional</h2>
+      <ul>
+            <li>Extra prepared horseradish for more heat</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>🌶️ Spices – Check Pantry First</h2>
+      <ul>
+            <li>¼ tsp kosher salt, plus more to taste</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>🥫 Other</h2>
+      <ul>
+            <li>No other ingredients needed</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const printButton = document.getElementById('print-button');
+    const printStatus = document.getElementById('print-status');
+
+    printButton.addEventListener('click', async () => {
+      const originalLabel = printButton.textContent;
+      printButton.disabled = true;
+      printButton.textContent = 'Printing...';
+      printStatus.textContent = 'Sending to printer...';
+      printStatus.className = 'print-status';
+
+      try {
+        const response = await fetch('/api/print-shopping-list', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pagePath: window.location.pathname })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Print failed');
+        }
+
+        printStatus.textContent = data.message || 'Sent to printer';
+        printStatus.className = 'print-status success';
+      } catch (error) {
+        printStatus.textContent = error.message || 'Print failed';
+        printStatus.className = 'print-status error';
+      } finally {
+        printButton.disabled = false;
+        printButton.textContent = originalLabel;
+      }
+    });
+  </script>
+</body>
+</html>
